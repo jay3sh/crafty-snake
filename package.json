@@ -1,0 +1,12 @@
+{
+  "name": "crafty-snake",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A 2D physics snake steered with WASD or the arrow keys.",
+  "scripts": {
+    "start": "npx --yes serve . -l 8080"
+  },
+  "devDependencies": {
+    "matter-js": "0.20.0"
+  }
+}

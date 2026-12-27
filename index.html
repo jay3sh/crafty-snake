@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crafty Snake</title>
+<meta name="description" content="A 2D physics snake you steer with WASD or the arrow keys.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <header class="hud">
+      <h1>Crafty Snake</h1>
+      <p class="keys">
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+        <span>or</span>
+        <kbd>&uarr;</kbd><kbd>&larr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd>
+        <span>to move &middot;</span>
+        <kbd>`</kbd><span>for physics debug</span>
+      </p>
+    </header>
+    <canvas id="game" width="960" height="600" aria-label="Game area"></canvas>
+  </main>
+
+  <!-- Classic scripts, loaded in dependency order. No build step and no
+       module CORS rules, so the page works on a static host and from
+       the local filesystem alike. -->
+  <script src="vendor/matter.min.js"></script>
+  <script src="src/config.js"></script>
+  <script src="src/input.js"></script>
+  <script src="src/snake.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
