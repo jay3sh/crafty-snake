@@ -28,10 +28,13 @@
     <canvas id="game" aria-label="Game area"></canvas>
   </main>
 
+  <footer id="version" hidden></footer>
+
   <!-- Classic scripts, loaded in dependency order. No build step and no
        module CORS rules, so the page works on a static host and from
        the local filesystem alike. -->
   <script src="vendor/matter.min.js"></script>
+  <script src="src/version.js"></script>
   <script src="src/config.js"></script>
   <script src="src/layout.js"></script>
   <script src="src/keyboard.js"></script>

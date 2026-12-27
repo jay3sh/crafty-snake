@@ -125,3 +125,27 @@ canvas {
   .desktop-only { display: none; }
   .touch-only { display: flex; }
 }
+
+/* Build stamp: fixed to the viewport corner so it never takes part in the
+   canvas sizing calculation. Deliberately low contrast -- it is a thing to
+   check, not a thing to read. */
+#version {
+  position: fixed;
+  left: max(10px, env(safe-area-inset-left));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.62rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: rgba(207, 233, 221, 0.28);
+  pointer-events: none;
+  z-index: 2;
+}
+
+#version[hidden] { display: none; }
+
+@media (hover: hover) {
+  #version { pointer-events: auto; }
+  #version:hover { color: rgba(207, 233, 221, 0.6); }
+}

@@ -182,13 +182,15 @@
       ctx.stroke();
     });
 
+    // Top-left: the bottom-left corner belongs to the build stamp.
     ctx.fillStyle = c.debug;
     ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textBaseline = 'top';
     ctx.fillText('speed ' + snake.speed().toFixed(2) +
                  '   segments ' + snake.segments.length +
                  '   links ' + snake.links.length +
                  '   world ' + CS.config.world.width + 'x' + CS.config.world.height,
-                 12, CS.config.world.height - 14);
+                 12, 12);
     ctx.restore();
   };
 

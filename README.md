@@ -30,6 +30,28 @@ python3 -m http.server 8080
 Then open `http://localhost:8080`. Opening `index.html` directly from disk
 works too, since the scripts are classic scripts rather than ES modules.
 
+## Build stamp
+
+The page shows the date of the commit it was built from, very faintly in the
+bottom-left corner. Hover it for the exact UTC timestamp.
+
+It exists to answer "am I looking at the latest deploy, or a cached copy?".
+The stamp is cached alongside the page and its scripts, so a stale page
+necessarily shows a stale stamp — which is the thing worth knowing. Compare
+it against `git log -1 --format=%cI` on `main`.
+
+A commit cannot contain its own hash, but it *can* contain its own
+timestamp. `scripts/commit.sh` writes the stamp and then pins the commit's
+author and committer dates to that same value, so the two always agree:
+
+```bash
+scripts/commit.sh -m "your message"
+```
+
+Committing with plain `git commit` just leaves the previous stamp in place,
+which under-reports rather than misleads. To restamp without committing,
+run `node scripts/stamp.js`.
+
 ## How it works
 
 - **Engine** — [Matter.js](https://brm.io/matter-js/) 0.20.0, vendored into
@@ -86,4 +108,7 @@ src/controls.js   merges the three inputs into one direction
 src/snake.js      the segmented body and its joints
 src/render.js     canvas drawing, thumbstick, debug overlay
 src/main.js       bootstrap, responsive layout, game loop
+src/version.js    generated build stamp (see scripts/stamp.js)
+scripts/stamp.js  writes src/version.js
+scripts/commit.sh commit helper that keeps stamp and commit date in sync
 ```

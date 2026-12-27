@@ -44,7 +44,39 @@
     };
   }
 
+  /* Shows the commit stamp in the page corner. Because the page, its
+     scripts and this stamp are all cached together, a stale stamp means a
+     stale page -- which is exactly the thing it exists to reveal. */
+  function showVersion() {
+    var el = document.getElementById('version');
+    if (!el) return;
+
+    var iso = CS.version && CS.version.committed;
+    var when = iso ? new Date(iso) : null;
+    if (!when || isNaN(when.getTime())) {
+      el.textContent = 'dev build';
+      el.hidden = false;
+      return;
+    }
+
+    var local;
+    try {
+      local = new Intl.DateTimeFormat(undefined, {
+        year: 'numeric', month: 'short', day: '2-digit',
+        hour: '2-digit', minute: '2-digit'
+      }).format(when);
+    } catch (err) {
+      local = when.toISOString().slice(0, 16).replace('T', ' ');
+    }
+
+    el.textContent = 'build ' + local;
+    el.title = 'Latest commit: ' + iso + ' (UTC)';
+    el.setAttribute('datetime', iso);
+    el.hidden = false;
+  }
+
   function start() {
+    showVersion();
     var canvas = document.getElementById('game');
     var header = document.querySelector('.hud');
     var padLabel = document.getElementById('pad-status');
