@@ -4,8 +4,14 @@
 
   CS.config = {
     world: {
+      // Recomputed at runtime to fill the viewport (see src/layout.js);
+      // one world unit is one CSS pixel. These are just the defaults used
+      // before the first measurement.
       width: 960,
       height: 600,
+      minSize: 280,
+      maxWidth: 1000,
+      maxHeight: 900,
       wallThickness: 80   // thick walls stop fast bodies tunnelling through
     },
 
@@ -28,6 +34,18 @@
       maxSpeed: 8.5
     },
 
+    gamepad: {
+      deadzone: 0.22,   // radial; below this the stick reads as centred
+      debugButton: 9    // Start, toggles the physics overlay
+    },
+
+    touch: {
+      radius: 48,       // px from the stick's origin that means full tilt
+      deadzone: 0.14,   // fraction of radius ignored, stops jitter at rest
+      baseAlpha: 0.13,
+      knobAlpha: 0.38
+    },
+
     render: {
       background: '#0d1b20',
       grid: 'rgba(255, 255, 255, 0.035)',
@@ -40,6 +58,7 @@
       headDark: '#3f9e5c',
       outline: 'rgba(5, 20, 14, 0.55)',
       eye: '#0d1b20',
+      stick: '#9fe8c4',
       debug: '#ff5ea8'
     }
   };

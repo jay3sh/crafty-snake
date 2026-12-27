@@ -76,16 +76,27 @@
 
   /* Force goes on the head only, before the physics step -- the other four
      segments are dragged along by the joints, which is what produces the
-     slithering follow-through for free. */
+     slithering follow-through for free.
+
+     `direction` may have a magnitude below 1 (analog stick, part-tilted
+     thumbstick), which scales the thrust proportionally. */
   Snake.prototype.applyInput = function (direction) {
     if (!direction) return;
+
+    var mag = Vector.magnitude(direction);
+    if (mag < 1e-4) return;
+    if (mag > 1) {                       // never thrust harder than full tilt
+      direction = Vector.mult(direction, 1 / mag);
+      mag = 1;
+    }
+
     var accel = CS.config.control.accel;
     var head = this.head;
     Body.applyForce(head, head.position, {
       x: direction.x * accel * head.mass,
       y: direction.y * accel * head.mass
     });
-    this.facing = direction;
+    this.facing = Vector.mult(direction, 1 / mag); // eyes want a unit vector
   };
 
   /* Runs after the physics step, so the speed cap applies to the velocity

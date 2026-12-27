@@ -2,24 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07100f">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Crafty Snake</title>
-<meta name="description" content="A 2D physics snake you steer with WASD or the arrow keys.">
+<meta name="description" content="A 2D physics snake you steer with WASD, a gamepad, or your thumb.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="stage">
     <header class="hud">
       <h1>Crafty Snake</h1>
-      <p class="keys">
-        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
-        <span>or</span>
-        <kbd>&uarr;</kbd><kbd>&larr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd>
-        <span>to move &middot;</span>
-        <kbd>`</kbd><span>for physics debug</span>
-      </p>
+      <div class="hud-right">
+        <p class="keys desktop-only">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+          <span>or</span>
+          <kbd>&uarr;</kbd><kbd>&larr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd>
+          <span>to move</span>
+        </p>
+        <p class="keys touch-only"><span>Drag anywhere to steer</span></p>
+        <p class="keys pad" id="pad-status" hidden></p>
+        <button type="button" id="debug-toggle" aria-pressed="false">Debug</button>
+      </div>
     </header>
-    <canvas id="game" width="960" height="600" aria-label="Game area"></canvas>
+    <canvas id="game" aria-label="Game area"></canvas>
   </main>
 
   <!-- Classic scripts, loaded in dependency order. No build step and no
@@ -27,7 +33,11 @@
        the local filesystem alike. -->
   <script src="vendor/matter.min.js"></script>
   <script src="src/config.js"></script>
-  <script src="src/input.js"></script>
+  <script src="src/layout.js"></script>
+  <script src="src/keyboard.js"></script>
+  <script src="src/gamepad.js"></script>
+  <script src="src/touch.js"></script>
+  <script src="src/controls.js"></script>
   <script src="src/snake.js"></script>
   <script src="src/render.js"></script>
   <script src="src/main.js"></script>

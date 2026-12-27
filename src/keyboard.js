@@ -1,5 +1,5 @@
-/* Keyboard state. Handlers only record which keys are down; the game loop
-   reads that state each step, so movement is frame-rate independent and
+/* Keyboard. Handlers only record which keys are down; the game loop reads
+   that state each step, so movement is frame-rate independent and
    diagonals work. */
 (function (CS) {
   'use strict';
@@ -11,52 +11,44 @@
     ArrowRight: 'right', KeyD: 'right'
   };
 
-  function Input() {
+  function Keyboard() {
     this.down = Object.create(null);
-    this.debug = false;
-    this._listeners = [];
+    this.onToggleDebug = null;
   }
 
-  Input.prototype.attach = function (target) {
+  Keyboard.prototype.attach = function (target) {
     var self = this;
 
-    function onKeyDown(e) {
+    target.addEventListener('keydown', function (e) {
       var dir = DIRECTIONS[e.code];
       if (dir) {
         self.down[dir] = true;
         e.preventDefault(); // stop arrow keys scrolling the page
-      }
-      if (e.code === 'Backquote') {
-        self.debug = !self.debug;
+      } else if (e.code === 'Backquote') {
+        if (self.onToggleDebug) self.onToggleDebug();
         e.preventDefault();
       }
-    }
+    });
 
-    function onKeyUp(e) {
+    target.addEventListener('keyup', function (e) {
       var dir = DIRECTIONS[e.code];
       if (dir) {
         self.down[dir] = false;
         e.preventDefault();
       }
-    }
+    });
 
     // Keys held when the window loses focus would otherwise stick down.
-    function onBlur() { self.down = Object.create(null); }
+    window.addEventListener('blur', function () {
+      self.down = Object.create(null);
+    });
 
-    target.addEventListener('keydown', onKeyDown);
-    target.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', onBlur);
-    this._listeners.push(
-      [target, 'keydown', onKeyDown],
-      [target, 'keyup', onKeyUp],
-      [window, 'blur', onBlur]
-    );
     return this;
   };
 
-  /* Unit vector of the currently requested direction, or null when idle.
-     Normalising keeps diagonal travel the same speed as axis-aligned. */
-  Input.prototype.direction = function () {
+  /* Unit vector of the requested direction, or null when idle. Normalising
+     keeps diagonal travel the same speed as axis-aligned. */
+  Keyboard.prototype.direction = function () {
     var x = (this.down.right ? 1 : 0) - (this.down.left ? 1 : 0);
     var y = (this.down.down ? 1 : 0) - (this.down.up ? 1 : 0);
     if (x === 0 && y === 0) return null;
@@ -64,5 +56,5 @@
     return { x: x / len, y: y / len };
   };
 
-  CS.Input = Input;
+  CS.Keyboard = Keyboard;
 })(window.CS = window.CS || {});

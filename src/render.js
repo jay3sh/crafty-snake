@@ -3,23 +3,32 @@
 (function (CS) {
   'use strict';
 
-  function Renderer(canvas, world) {
+  function Renderer(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
-    this.world = world;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.resize();
   }
 
-  Renderer.prototype.resize = function () {
-    var w = CS.config.world.width, h = CS.config.world.height;
-    this.canvas.width = Math.round(w * this.dpr);
-    this.canvas.height = Math.round(h * this.dpr);
-    this.canvas.style.aspectRatio = w + ' / ' + h;
+  /* Reshapes the world to the space available and sizes the canvas to
+     match. Returns the new world dimensions so the caller can rebuild the
+     walls around them. */
+  Renderer.prototype.resize = function (availW, availH) {
+    var fit = CS.layout.measure(availW, availH);
+
+    CS.config.world.width = fit.width;
+    CS.config.world.height = fit.height;
+
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(fit.width * this.dpr);
+    this.canvas.height = Math.round(fit.height * this.dpr);
+    this.canvas.style.width = fit.cssWidth + 'px';
+    this.canvas.style.height = fit.cssHeight + 'px';
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    return fit;
   };
 
-  Renderer.prototype.draw = function (snake, walls, debug) {
+  Renderer.prototype.draw = function (snake, walls, controls) {
     var ctx = this.ctx,
         c = CS.config.render,
         w = CS.config.world.width,
@@ -30,7 +39,8 @@
     this._grid(w, h);
     this._walls(walls);
     this._snake(snake);
-    if (debug) this._debug(snake, walls);
+    if (controls.touch.active) this._stick(controls.touch);
+    if (controls.debug) this._debug(snake, walls);
   };
 
   Renderer.prototype._grid = function (w, h) {
@@ -114,6 +124,40 @@
     });
   };
 
+  /* The floating thumbstick: a ring where the finger landed, and a knob
+     showing how far it has been pushed. */
+  Renderer.prototype._stick = function (touch) {
+    var ctx = this.ctx, c = CS.config.render, t = CS.config.touch;
+    var r = touch.radius;
+
+    var dx = touch.knob.x - touch.origin.x;
+    var dy = touch.knob.y - touch.origin.y;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    var clamped = Math.min(dist, r);
+    var kx = touch.origin.x + (dx / dist) * clamped;
+    var ky = touch.origin.y + (dy / dist) * clamped;
+
+    ctx.save();
+    ctx.globalAlpha = t.baseAlpha;
+    ctx.fillStyle = c.stick;
+    ctx.beginPath();
+    ctx.arc(touch.origin.x, touch.origin.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = t.baseAlpha * 2;
+    ctx.strokeStyle = c.stick;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(touch.origin.x, touch.origin.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.globalAlpha = t.knobAlpha;
+    ctx.beginPath();
+    ctx.arc(kx, ky, r * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+
   Renderer.prototype._debug = function (snake, walls) {
     var ctx = this.ctx, c = CS.config.render;
     ctx.save();
@@ -142,7 +186,9 @@
     ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText('speed ' + snake.speed().toFixed(2) +
                  '   segments ' + snake.segments.length +
-                 '   links ' + snake.links.length, 12, CS.config.world.height - 14);
+                 '   links ' + snake.links.length +
+                 '   world ' + CS.config.world.width + 'x' + CS.config.world.height,
+                 12, CS.config.world.height - 14);
     ctx.restore();
   };
 

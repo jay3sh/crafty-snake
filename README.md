@@ -2,14 +2,20 @@
 
 A small 2D physics game. You steer a snake built from five circular segments
 joined by physics constraints — you push the head, and the rest of the body
-whips along behind it.
+whips along behind it. Plays with a keyboard, a gamepad, or a thumb.
 
 **Controls**
 
-| Key | Action |
-| --- | --- |
-| `W` `A` `S` `D` or arrow keys | Move (diagonals work) |
-| `` ` `` | Toggle the physics debug overlay |
+| Input | Move | Debug overlay |
+| --- | --- | --- |
+| Keyboard | `W` `A` `S` `D` or arrow keys (diagonals work) | `` ` `` |
+| Gamepad | Left stick (analog) or d-pad | `Start` |
+| Touch | Drag anywhere on the arena | `Debug` button |
+
+All three are live at once — there's no mode to switch. When more than one is
+pushing, the strongest wins, so a half-tilted stick won't override a key.
+The left stick and the thumbstick are both analog: a small push gives gentle
+thrust, which makes fine positioning much easier than digital input does.
 
 ## Running it
 
@@ -49,6 +55,19 @@ works too, since the scripts are classic scripts rather than ES modules.
 - **Fixed timestep** — the loop accumulates real time and steps the engine at
   a fixed 60 Hz, capped at 5 steps per frame so a backgrounded tab doesn't
   try to catch up forever.
+- **Responsive arena** — one world unit is one CSS pixel, so the snake is the
+  same physical size on every screen and a phone gets a smaller arena rather
+  than the same arena shrunk to illegibility. Rotating the device reshapes the
+  world, rebuilds the walls around it, and translates the snake back inside if
+  the ground it was standing on just disappeared.
+- **Floating thumbstick** — the stick has no fixed home; wherever your thumb
+  lands becomes its origin, which matters when you can't see where it's going
+  to land. Drag past full tilt and the origin follows, so it never runs out of
+  travel mid-turn.
+- **Gamepads are polled, not evented** — the Gamepad API has no events for
+  stick movement, and `navigator.getGamepads()` returns a snapshot rather than
+  live objects, so it is re-read every frame. Browsers also hide pads until a
+  button is pressed, so connection is detected lazily instead of at load.
 
 All the tuning values live in [`src/config.js`](src/config.js).
 
@@ -59,8 +78,12 @@ index.html        page + script tags
 style.css
 vendor/           Matter.js build (MIT, license included)
 src/config.js     all tuning constants
-src/input.js      keyboard state
+src/layout.js     fits the arena to the viewport
+src/keyboard.js   key state
+src/gamepad.js    Gamepad API polling, deadzone, d-pad fallback
+src/touch.js      floating virtual thumbstick
+src/controls.js   merges the three inputs into one direction
 src/snake.js      the segmented body and its joints
-src/render.js     canvas drawing + debug overlay
-src/main.js       bootstrap and game loop
+src/render.js     canvas drawing, thumbstick, debug overlay
+src/main.js       bootstrap, responsive layout, game loop
 ```
